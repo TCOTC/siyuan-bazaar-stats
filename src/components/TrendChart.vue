@@ -11,6 +11,7 @@ export type ChartSeries = {
 
 const props = defineProps<{
   title: string
+  total?: string
   times: number[]
   series: ChartSeries[]
   stacked?: boolean
@@ -23,7 +24,7 @@ let chart: Chart | undefined
 
 function seriesOptions(): SeriesOptionsType[] {
   return props.series.map((item) => ({
-    type: props.stacked ? 'area' : 'spline',
+    type: props.stacked ? 'area' : 'line',
     name: item.label,
     color: item.color,
     data: item.values.map((value, index) => [props.times[index]! * 1000, value]),
@@ -31,16 +32,17 @@ function seriesOptions(): SeriesOptionsType[] {
 }
 
 function buildOptions(): Options {
-  const dark = document.documentElement.classList.contains('dark')
-  const fg = dark ? '#ffffff' : '#171717'
-  const muted = dark ? '#d4d4d4' : '#737373'
-  const grid = dark ? '#404040' : '#e6e6e6'
+  const style = getComputedStyle(document.documentElement)
+  const fg = style.getPropertyValue('--fg')
+  const muted = style.getPropertyValue('--muted')
+  const grid = style.getPropertyValue('--line')
   const formatY = props.formatY
   return {
     chart: {
       zooming: { type: 'x' },
-      height: 320,
+      height: 248,
     },
+    accessibility: { description: props.title },
     legend: {
       enabled: props.series.length > 1,
       itemStyle: { color: fg, fontWeight: 'normal' },
@@ -56,8 +58,11 @@ function buildOptions(): Options {
     yAxis: {
       title: { text: undefined },
       max: props.yMax,
+      tickInterval: props.yMax === undefined ? undefined : 1,
+      endOnTick: props.yMax === undefined,
       min: props.yMax === undefined ? undefined : 0,
       gridLineColor: grid,
+      allowDecimals: props.yMax !== undefined,
       labels: {
         style: { color: muted },
         formatter() {
@@ -76,8 +81,9 @@ function buildOptions(): Options {
         marker: { enabled: false },
         fillOpacity: 0.85,
       },
-      spline: {
-        marker: { radius: 3, symbol: 'circle' },
+      line: {
+        lineWidth: 2.5,
+        marker: { enabled: false },
       },
     },
     series: seriesOptions(),
@@ -116,9 +122,26 @@ watch(
 </script>
 
 <template>
-  <section class="chart-card">
-    <h3>{{ title }}</h3>
-    <p v-if="times.length < 2" class="chart-empty">采集点还不够，稍后即可看到趋势。</p>
+  <section class="surface chart-card">
+    <h2>{{ title }} <strong v-if="total">{{ total }}</strong></h2>
+    <p v-if="times.length < 2" class="notice">历史数据不足，暂无法展示趋势</p>
     <div v-show="times.length >= 2" ref="el" class="chart-host" />
   </section>
 </template>
+<style scoped>
+.chart-card { min-width: 0; padding: 22px; }
+.chart-host { min-height: 248px; }
+h2 {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+strong { color: var(--accent); font-size: 1.5rem; }
+
+@media (max-width: 600px) {
+  .chart-card { padding: 16px 8px; }
+  h2 { padding-left: 8px; }
+}
+</style>

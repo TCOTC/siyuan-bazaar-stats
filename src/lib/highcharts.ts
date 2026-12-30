@@ -1,65 +1,32 @@
 import Highcharts from 'highcharts'
-import { PAPER } from './colors.ts'
+import 'highcharts/modules/accessibility'
 
 Highcharts.setOptions({
-  time: {
-    timezone: 'Asia/Shanghai',
-  },
+  time: { timezone: 'Asia/Shanghai' },
   chart: {
     backgroundColor: 'transparent',
-    style: {
-      fontFamily: "'Noto Serif SC', 'Songti SC', serif",
-    },
+    style: { fontFamily: 'inherit' },
   },
   lang: {
     resetZoom: '重置缩放',
     thousandsSep: ',',
+    shortMonths: Array.from({ length: 12 }, (_, index) => `${index + 1}月`),
   },
-  title: {
-    text: undefined,
-  },
-  subtitle: {
-    text: undefined,
-  },
+  title: { text: undefined },
   tooltip: {
-    backgroundColor: '#171717',
+    backgroundColor: '#17272f',
     borderWidth: 0,
-    borderRadius: 0,
-    style: {
-      color: PAPER,
-      fontFamily: "'Noto Serif SC', 'Songti SC', serif",
-    },
+    borderRadius: 8,
+    style: { color: '#ffffff', fontFamily: 'inherit' },
     xDateFormat: '%Y-%m-%d %H:%M',
-  },
-  legend: {
-    itemStyle: {
-      fontWeight: 'normal',
-      fontSize: '14px',
-      fontFamily: "'Noto Serif SC', 'Songti SC', serif",
-    },
   },
   plotOptions: {
     series: {
-      animation: {
-        duration: 650,
-      },
-      states: {
-        inactive: {
-          opacity: 1,
-        },
-      },
-    },
-    spline: {
-      lineWidth: 3,
-    },
-    line: {
-      lineWidth: 3,
+      animation: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 280 },
+      states: { inactive: { opacity: 1 } },
     },
   },
-  credits: {
-    href: 'https://www.highcharts.com',
-    text: 'Highcharts',
-  },
+  credits: { href: 'https://www.highcharts.com', text: 'Highcharts' },
 })
 
 export default Highcharts

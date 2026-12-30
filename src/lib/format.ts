@@ -37,17 +37,7 @@ export function formatDate(unix: number): string {
 }
 
 export function formatDelta(value: number): string {
-  if (value > 0) {
-    return `▴ ${formatNumber(value)}`
-  }
-  if (value < 0) {
-    return `▾ ${formatNumber(Math.abs(value))}`
-  }
-  return '–'
-}
-
-export function formatRank(index: number): string {
-  return String(index + 1).padStart(3, '0')
+  return value > 0 ? `+${formatNumber(value)}` : formatNumber(value)
 }
 
 export function githubRepoURL(repo: string): string {

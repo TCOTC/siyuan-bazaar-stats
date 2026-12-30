@@ -1,37 +1,49 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { STAR_COLORS } from '../lib/colors.ts'
 import { formatNumber } from '../lib/format.ts'
 import type { RatingDistribution } from '../lib/types.ts'
 
-const props = defineProps<{
-  distribution: RatingDistribution
-}>()
-
+const props = defineProps<{ distribution: RatingDistribution }>()
 const total = computed(() => props.distribution.reduce((sum, value) => sum + value, 0))
-const bars = computed(() => [1, 2, 3, 4, 5].map((star) => {
-  const count = props.distribution[star - 1] ?? 0
-  const ratio = total.value > 0 ? count / total.value : 0
-  return {
-    star,
-    count,
-    color: STAR_COLORS[star - 1],
-    height: count === 0 ? '0.2rem' : `${Math.max(12, ratio * 100)}%`,
-  }
-}))
 </script>
 
 <template>
-  <div class="score-bars">
-    <div
-      v-for="bar in bars"
-      :key="bar.star"
-      class="score-bar"
-      :style="{ '--bar-color': bar.color, '--bar-height': bar.height }"
-    >
-      <span />
-      <small>{{ bar.star }} 星</small>
-      <em>{{ formatNumber(bar.count) }}</em>
+  <dl class="distribution">
+    <div v-for="star in [5, 4, 3, 2, 1]" :key="star" class="bar">
+      <dt>{{ star }} 星</dt>
+      <dd>
+        <span class="track"><span :style="{ width: (distribution[star - 1] / total * 100) + '%' }" /></span>
+        {{ formatNumber(distribution[star - 1]) }}
+      </dd>
     </div>
-  </div>
+  </dl>
 </template>
+
+<style scoped>
+.distribution {
+  display: grid;
+  gap: 12px;
+  color: var(--secondary);
+  font-size: .875rem;
+}
+
+.bar, dd {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  align-items: center;
+}
+
+dd {
+  grid-template-columns: 1fr 2.5rem;
+  text-align: right;
+}
+
+.track, .track span {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.track span { background: var(--gold); }
+</style>

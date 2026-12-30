@@ -15,6 +15,12 @@ export function bazaarStageURL(hash: string, type: string): string {
   return `${BAZAAR_OSS_SERVER}/bazaar@${hash}/stage/${type}.json`
 }
 
-export function packageIconURL(repoWithHash: string): string {
-  return `${BAZAAR_OSS_SERVER}/package/${repoWithHash}/icon.png`
+export function packageIconURL(repoWithHash: string, icon: unknown = 'icon.png'): string | undefined {
+  if (
+    typeof icon !== 'string' || icon !== icon.trim() ||
+    /[/\\\p{Cc}\p{Cs}]/u.test(icon) || !/\.(png|jpe?g|webp|avif)$/i.test(icon)
+  ) {
+    return undefined
+  }
+  return `${BAZAAR_OSS_SERVER}/package/${repoWithHash}/${encodeURIComponent(icon)}`
 }

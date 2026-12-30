@@ -81,7 +81,7 @@
 | `author` | 作者，HTML 实体已反转义（仅此一处，`catalog` 内保留原始文本） | 半冻结 |
 | `displayName` | 展示名，已反转义 | 半冻结 |
 | `description` | 描述，已反转义 | 半冻结 |
-| `iconURL` | 图标地址，**含版本 hash，每次发版都会变** | 自由 |
+| `iconURL` | 可选，图标地址包含包版本 hash | 自由 |
 | `downloads` | 当前累计下载量 | 冻结 |
 | `rating` | 可选，见下 | 冻结 |
 | `downloadDelta24h` | 与 24 小时前基线的差 | 冻结 |
@@ -135,8 +135,8 @@ average = Σ (i + 1) · distribution[i] / count
 | 索引中的 `repo` | 必须匹配 `owner/repo`（恰好一个 `/`，字符限 `[A-Za-z0-9._-]`），否则该包被整条丢弃 |
 | 索引中的包名 | 必须通过 `isValidPackageName`（长度 1–255、不含 `<>"'&:/\\|?*`、不含控制字符、不以 `.` 开头、不含 `..`、非 Windows 保留名），否则丢弃 |
 | `https://siyuan-sync.b3logfile.com/apis/siyuan/version?ver=3.8.0` | 返回 `.bazaar` 需匹配 `[a-f0-9]{7,40}` |
-| `https://oss.b3logfile.com/bazaar@<hash>/stage/<type>.json` | 提供 `repos[].url`（`owner/repo@hash`）、`repos[].updated`（可 `Date.parse` 的字符串）、`repos[].package.{name,author,displayName,description}` |
-| `https://oss.b3logfile.com/package/<owner/repo>@<hash>/icon.png` | 图标地址由 `repoHash` 拼出，**hash 随发版变化** |
+| `https://oss.b3logfile.com/bazaar@<hash>/stage/<type>.json` | 提供 `repos[].url`（`owner/repo@hash`）、`repos[].updated`（可 `Date.parse` 的字符串）、`repos[].package.{name,author,displayName,description,icon?}` |
+| `https://oss.b3logfile.com/package/<owner/repo>@<hash>/<icon>` | `package.icon` 为包根目录下的 PNG、JPEG、WebP 或 AVIF 文件名，按 URL 路径段编码。旧条目缺少该字段时使用 `icon.png`；字段为空字符串或值无效时，摘要和详情均省略 `iconURL`。 |
 
 固定行为：
 

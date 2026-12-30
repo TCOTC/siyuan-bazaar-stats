@@ -1,5 +1,5 @@
 import { parseBazaarHash, parseStageUpdated } from '../src/lib/catalog-view.ts'
-import { bazaarStageURL, RHY_VERSION_URL, USER_AGENT } from '../src/lib/constants.ts'
+import { bazaarStageURL, packageIconURL, RHY_VERSION_URL, USER_AGENT } from '../src/lib/constants.ts'
 import { isValidBazaarRepo, isValidPackageName } from '../src/lib/names.ts'
 import { PACKAGE_TYPES, type Catalog, type CatalogPackage, type LocaleStrings, type PackageType } from '../src/lib/types.ts'
 
@@ -8,6 +8,7 @@ type StageRepo = {
   updated?: unknown
   package?: {
     name?: unknown
+    icon?: unknown
     author?: unknown
     displayName?: unknown
     description?: unknown
@@ -85,8 +86,10 @@ function mergeStage(
     if (!pkg || typeof pkg.name !== 'string' || !isValidPackageName(pkg.name)) {
       continue
     }
-    const repoHash = typeof repo.url === 'string' ? repo.url : undefined
-    const repoName = repoHash?.split('@')[0]
+    if (typeof repo.url !== 'string') {
+      continue
+    }
+    const repoName = repo.url.split('@')[0]
     if (!repoName || !isValidBazaarRepo(repoName)) {
       continue
     }
@@ -94,7 +97,7 @@ function mergeStage(
     packages[pkg.name] = {
       type,
       repo: repoName,
-      ...(repoHash ? { repoHash } : {}),
+      iconURL: packageIconURL(repo.url, pkg.icon),
       author: typeof pkg.author === 'string' ? pkg.author : '',
       displayName: asLocaleStrings(pkg.displayName),
       description: asLocaleStrings(pkg.description),

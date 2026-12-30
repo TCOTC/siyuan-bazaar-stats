@@ -2,7 +2,7 @@ import { rm } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { unescapeHtml } from '../src/lib/locale.ts'
-import { catalogDescription, catalogDisplayName, catalogIconURL } from '../src/lib/catalog-view.ts'
+import { catalogDescription, catalogDisplayName } from '../src/lib/catalog-view.ts'
 import { bazaarIndexURL } from '../src/lib/constants.ts'
 import { overlayCurrentStats, reconstructHistories } from '../src/lib/history.ts'
 import { parseBazaarIndex, indexToStats } from '../src/lib/parse-index.ts'
@@ -115,7 +115,6 @@ function toSummary(
   const meta = catalog?.packages[name]
   const baseline = pointAtOrBefore(history, publishedAt - DAY) ?? history[0]
   const rating = ratingFromStats(stats)
-  const iconURL = catalogIconURL(meta)
   return {
     name,
     type: meta?.type,
@@ -123,7 +122,7 @@ function toSummary(
     author: unescapeHtml(meta?.author ?? ''),
     displayName: catalogDisplayName(meta, name),
     description: catalogDescription(meta),
-    ...(iconURL ? { iconURL } : {}),
+    ...(meta?.iconURL ? { iconURL: meta.iconURL } : {}),
     downloads: stats.d,
     ...(rating ? { rating } : {}),
     downloadDelta24h: stats.d - (baseline?.d ?? stats.d),

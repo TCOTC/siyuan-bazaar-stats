@@ -48,7 +48,7 @@ export type LocaleStrings = Record<string, string>
 export type CatalogPackage = {
   type: PackageType
   repo: string
-  repoHash?: string
+  iconURL?: string
   author: string
   displayName: LocaleStrings
   description: LocaleStrings
